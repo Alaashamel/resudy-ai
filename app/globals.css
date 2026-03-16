@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #070710;
+  --surface: #0d0d1c;
+  --card: #111122;
+  --card2: #161630;
+  --border: #1c1c3a;
+  --border-hi: #2a2a55;
+  --accent: #7c6efa;
+  --accent-lo: #7c6efa18;
+  --teal: #0eebd0;
+  --teal-lo: #0eebd018;
+  --amber: #ffb340;
+  --amber-lo: #ffb34018;
+  --rose: #ff4d72;
+  --rose-lo: #ff4d7218;
+  --sky: #36d1ff;
+  --sky-lo: #36d1ff18;
+  --lime: #86efac;
+  --text: #eeeeff;
+  --muted: #6868a0;
+  --dim: #2a2a50;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hi); }
+
+::selection { background: #7c6efa33; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideIn { from { opacity:0; transform:translateX(-12px); } to { opacity:1; transform:translateX(0); } }
+@keyframes glow { 0%,100% { box-shadow:0 0 8px #7c6efa33; } 50% { box-shadow:0 0 24px #7c6efa66; } }
+@keyframes shimmer { 0% { background-position:-200% 0; } 100% { background-position:200% 0; } }
+
+.fade-up { animation: fadeUp .35s ease both; }
+.fade-in { animation: fadeIn .25s ease both; }
+.slide-in { animation: slideIn .3s ease both; }
+.spin { animation: spin 1s linear infinite; }
+.pulse { animation: pulse 2s ease infinite; }
+.shimmer {
+  background: linear-gradient(90deg, var(--border) 25%, var(--border-hi) 50%, var(--border) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  outline: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-lo) !important;
+}
+
+button { cursor: pointer; font-family: inherit; }
+
+.card-hover { transition: transform .2s, border-color .2s, box-shadow .2s; }
+.card-hover:hover { transform: translateY(-2px); border-color: var(--border-hi) !important; }
