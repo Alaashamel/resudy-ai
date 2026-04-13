@@ -1,17 +1,29 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { adminAuth, adminDb } from "@/lib/firebase/server";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  const cookieStore = cookies();
+  const token = cookieStore.get('auth-token')?.value;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .single();
+  if (!token) redirect("/login");
 
-  return <DashboardShell profile={profile} user={user}>{children}</DashboardShell>;
+  let decodedToken;
+  try {
+    decodedToken = await adminAuth.verifyIdToken(token);
+  } catch {
+    redirect("/login");
+  }
+
+  const uid = decodedToken.uid;
+  const profileSnap = await adminDb.collection('profiles').doc(uid).get();
+
+  if (!profileSnap.exists) {
+    redirect("/login");
+  }
+
+  const profile = profileSnap.data();
+
+  return <DashboardShell profile={profile}>{children}</DashboardShell>;
 }

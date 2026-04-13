@@ -1,70 +1,86 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+// app/api/analytics/route.ts
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { adminAuth, adminDb } from "@/lib/firebase/server";
 
 export async function GET() {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const cookieStore = cookies();
+  const token = cookieStore.get('auth-token')?.value;
+  if (!token) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-  const { data, error } = await supabase
-    .from("analyses")
-    .select("*")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(50);
+  let decodedToken;
+  try {
+    decodedToken = await adminAuth.verifyIdToken(token);
+  } catch {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ data });
-}
+  const uid = decodedToken.uid;
 
-export async function POST(req: NextRequest) {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Get all analyses
+  const analysesSnap = await adminDb.collection('analyses').where('user_id', '==', uid).orderBy('created_at', 'asc').get();
+  const analyses = analysesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-  const body = await req.json();
+  // Get all jobs
+  const jobsSnap = await adminDb.collection('jobs').where('user_id', '==', uid).get();
+  const jobs = jobsSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-  const { data, error } = await supabase
-    .from("analyses")
-    .insert({
-      user_id: user.id,
-      filename: body.filename,
-      job_description: body.job_description,
-      job_title: body.job_title,
-      overall_score: body.result.overallScore,
-      ats_score: body.result.atsScore,
-      match_score: body.result.matchScore,
-      role_fit: body.result.roleFit,
-      readability_score: body.result.readabilityScore,
-      impact_score: body.result.impactScore,
-      result: body.result,
-    })
-    .select()
-    .single();
+  // Calculate analytics
+  const totalAnalyses = analyses.length || 0;
+  const avgScore = totalAnalyses
+    ? Math.round(analyses.reduce((s: number, a: any) => s + a.overall_score, 0) / totalAnalyses)
+    : 0;
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // Score trend (last 10)
+  const scoreTrend = analyses.slice(-10).map((a: any) => ({
+    date: new Date(a.created_at).toLocaleDateString(),
+    score: a.overall_score,
+  }));
 
-  // Increment analyses_used
-  await supabase.rpc("increment_analyses_used", { user_id: user.id }).catch(() => {});
+  // Top skills from analyses
+  const skillMap = new Map<string, number>();
+  analyses.forEach((a: any) => {
+    if (a.result?.skills) {
+      a.result.skills.forEach((s: any) => {
+        skillMap.set(s.skill, (skillMap.get(s.skill) || 0) + 1);
+      });
+    }
+  });
+  const topSkills = Array.from(skillMap.entries())
+    .map(([skill, count]) => ({ skill, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
 
-  return NextResponse.json({ data });
-}
+  // Job stages
+  const stageMap = new Map<string, number>();
+  jobs.forEach((j: any) => {
+    stageMap.set(j.stage, (stageMap.get(j.stage) || 0) + 1);
+  });
+  const jobStages = Array.from(stageMap.entries()).map(([stage, count]) => ({ stage, count }));
 
-export async function DELETE(req: NextRequest) {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Most analyzed roles
+  const roleMap = new Map<string, number>();
+  analyses.forEach((a: any) => {
+    if (a.job_title) {
+      const role = a.job_title.split(" ").slice(0, 3).join(" ");
+      roleMap.set(role, (roleMap.get(role) || 0) + 1);
+    }
+  });
+  const mostAnalyzedRoles = Array.from(roleMap.entries())
+    .map(([role, count]) => ({ role, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 5);
 
-  const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
-  if (!id) return NextResponse.json({ error: "ID required" }, { status: 400 });
-
-  const { error } = await supabase
-    .from("analyses")
-    .delete()
-    .eq("id", id)
-    .eq("user_id", user.id);
-
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ success: true });
+  return NextResponse.json({
+    data: {
+      totalAnalyses,
+      avgScore,
+      scoreTrend,
+      topSkills,
+      jobStages,
+      mostAnalyzedRoles,
+    },
+  });
 }

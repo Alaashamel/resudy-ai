@@ -1,3 +1,4 @@
+// components/ui/index.tsx (complete version)
 "use client";
 import { useState, useEffect } from "react";
 import { C } from "@/utils/constants";
@@ -23,7 +24,7 @@ export const Btn = ({ children, variant="primary", color, onClick, disabled, ful
   children: React.ReactNode; variant?: BtnVariant; color?: string; onClick?: () => void;
   disabled?: boolean; full?: boolean; small?: boolean; style?: React.CSSProperties; type?: "button"|"submit";
 }) => {
-  const base: React.CSSProperties = { display:"inline-flex", alignItems:"center", justifyContent:"center", gap:7, padding:small?"7px 16px":"11px 24px", borderRadius:10, border:"none", fontWeight:700, fontSize:small?12:14, transition:"all .2s", fontFamily:"inherit", opacity:disabled?.5:1, cursor:disabled?"not-allowed":"pointer", width:full?"100%":"auto", ...sx };
+  const base: React.CSSProperties = { display:"inline-flex", alignItems:"center", justifyContent:"center", gap:7, padding:small?"7px 16px":"11px 24px", borderRadius:10, border:"none", fontWeight:700, fontSize:small?12:14, transition:"all .2s", fontFamily:"inherit", opacity:disabled?0.5:1, cursor:disabled?"not-allowed":"pointer", width:full?"100%":"auto", ...sx };
   if (variant==="primary") return <button type={type} onClick={onClick} disabled={disabled} style={{ ...base, background:`linear-gradient(135deg,${color||C.accent},${color?color+"bb":C.sky})`, color:"#fff", boxShadow:`0 4px 18px ${(color||C.accent)}44` }}>{children}</button>;
   if (variant==="outline") return <button type={type} onClick={onClick} disabled={disabled} style={{ ...base, background:"transparent", border:`1px solid ${color||C.border}`, color:color||C.muted }}>{children}</button>;
   if (variant==="ghost") return <button type={type} onClick={onClick} disabled={disabled} style={{ ...base, background:"transparent", color:color||C.muted, padding:small?"4px 10px":"8px 14px" }}>{children}</button>;
@@ -107,3 +108,16 @@ export const EmptyState = ({ icon, title, sub }: { icon:string; title:string; su
     <p style={{ color:C.muted, fontSize:14, maxWidth:320 }}>{sub}</p>
   </div>
 );
+
+export const Toast = ({ message, type = "success", onClose }: { message: string; type?: "success" | "error"; onClose: () => void }) => {
+  useEffect(() => {
+    const timer = setTimeout(onClose, 3000);
+    return () => clearTimeout(timer);
+  }, [onClose]);
+
+  return (
+    <div style={{ position:"fixed", bottom:24, right:24, zIndex:1000, padding:"12px 20px", borderRadius:12, background:type === "success" ? C.teal : C.rose, color:"#fff", fontSize:13, fontWeight:600, boxShadow:"0 4px 12px rgba(0,0,0,0.3)", animation:"fadeUp 0.3s ease" }}>
+      {type === "success" ? "✓ " : "⚠ "}{message}
+    </div>
+  );
+};

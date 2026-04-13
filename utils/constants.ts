@@ -1,3 +1,4 @@
+// utils/constants.ts (enhanced)
 export const C = {
   bg:"#070710",surface:"#0d0d1c",card:"#111122",card2:"#161630",
   border:"#1c1c3a",borderHi:"#2a2a55",
@@ -21,6 +22,10 @@ export const INTERVIEW_TYPES = ["Behavioral","Technical","System Design","Cultur
 export const TONES = ["Professional","Enthusiastic","Creative","Concise","Story-driven"] as const;
 
 export const PLAN_LIMITS = { free:3, pro:50, premium:99999 };
+
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+export const SITE_NAME = "ResuAI";
+export const SITE_DESCRIPTION = "AI-powered resume analysis, ATS scoring, cover letters, interview prep & job tracking.";
 
 export const FALLBACK: import("@/types").AnalysisResult = {
   overallScore:79, atsScore:82, matchScore:71, roleFit:76, readabilityScore:84, impactScore:68,

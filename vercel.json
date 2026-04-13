@@ -1,0 +1,15 @@
+{
+  "builds": [{ "src": "package.json", "use": "@vercel/next" }],
+  "routes": [
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/(.*)", "dest": "/$1" }
+  ],
+  "env": {
+    "NEXT_PUBLIC_SUPABASE_URL": "@supabase_url",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "@supabase_anon",
+    "ANTHROPIC_API_KEY": "@anthropic_key",
+    "STRIPE_PUBLISHABLE_KEY": "@stripe_publishable",
+    "STRIPE_SECRET_KEY": "@stripe_secret",
+    "NEXT_PUBLIC_STRIPE_WEBHOOK_SECRET": "@stripe_webhook_secret"
+  }
+}
