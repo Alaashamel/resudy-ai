@@ -1,5 +1,8 @@
 # ResuAI — Full-Stack AI Resume Platform
 
+![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Language](https://img.shields.io/badge/language-TypeScript-informational.svg) ![Last Commit](https://img.shields.io/github/last-commit/Alaashamel/resudy-ai)
+
+
 AI-powered resume analysis, cover letters, interview prep, job tracking & resume builder.  
 Built with **Next.js 14 · Supabase · Anthropic Claude · TypeScript · Recharts**.
 
